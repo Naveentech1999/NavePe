@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { inr, dueDays, loanView } from './loan.js';
 import * as store from './store.js';
+import { notify } from './notify.js';
 import { Brand, Icon } from './ui.jsx';
 import Welcome from './screens/Welcome.jsx';
 import Login from './screens/Login.jsx';
@@ -53,7 +54,10 @@ function useDailyMark(user, loans, now, onError) {
       const total = inr(due.reduce((t, s) => t + s.amount, 0));
       const what = due.length === 1 ? `day ${due[0].day}` : `${due.length} days`;
       store.markPaid(user.uid, loan.id, due.map((s) => s.day))
-        .then(() => setMessages((m) => [...m, `${total} marked for ${what}.`]))
+        .then(() => {
+          setMessages((m) => [...m, `${total} marked for ${what}.`]);
+          notify('NavePe', `${total} marked for ${what}. NavePe does not debit your bank.`);
+        })
         .catch(() => onError('Could not save the daily mark. Check the Firestore rules.'));
     }
   }, [user?.uid, loans, now]);

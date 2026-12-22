@@ -37,7 +37,7 @@ main { padding: 14px 14px 100px; }
 .primary { background: var(--green); color: var(--navy); }
 .primary:disabled { opacity: .45; cursor: default; }
 .ghost { border: 1.5px solid #ffffff55; color: #fff; margin-top: 10px; }
-.plain { background: #fff; box-shadow: var(--card-shadow); margin-bottom: 10px; }
+.plain { background: #fff; box-shadow: var(--card-shadow); margin-bottom: 10px; width: 100%; text-align: center; }
 .danger { color: #b42318; }
 
 .hero { background: linear-gradient(145deg, var(--navy-2), var(--navy) 75%); color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 14px; }
@@ -174,3 +174,4 @@ input[type=range] { padding: 0; border: 0; accent-color: var(--green-ink); }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }
+.alert-state { text-align: center; padding: 10px 0; }
