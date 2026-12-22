@@ -48,7 +48,7 @@ function useDailyMark(user, loans, now, onError) {
     if (!user || !loans) return;
     for (const loan of loans) {
       const due = dueDays(loan, now);
-      const key = `${user.uid}/${loan.id}/${loan.start}/${due.at(-1)?.day}`;
+      const key = `${user.uid}/${loan.id}/${due.at(-1)?.day}`;
       if (!due.length || tried.current.has(key)) continue;
       tried.current.add(key);
       const total = inr(due.reduce((t, s) => t + s.amount, 0));
@@ -72,8 +72,7 @@ function useUnread(loanId, count, viewing) {
   let stored = 0;
   try { stored = Number(localStorage.getItem(key)) || 0; } catch {}
   useEffect(() => {
-    // Editing a loan can lower the count, so the seen count has to come down with it.
-    if (!loanId || (!viewing && count >= (seen[loanId] ?? stored))) return;
+    if (!viewing || !loanId) return;
     setSeen((s) => ({ ...s, [loanId]: count }));
     try { localStorage.setItem(key, String(count)); } catch {}
   }, [viewing, loanId, count]);

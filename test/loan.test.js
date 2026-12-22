@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, addDays, dueDays, editLoan, loanView, countdown, istDate } from '../src/loan.js';
+import { calculate, addDays, dueDays, loanView, countdown, istDate } from '../src/loan.js';
 
 test('flat 39% on 90,000 for 5 months', () => {
   const q = calculate({});
@@ -45,21 +45,6 @@ test('countdown and India date', () => {
   assert.equal(istDate(Date.parse('2026-12-22T18:30:00Z')), '2026-12-23');
 });
 
-test('editing recalculates terms and the marked days', () => {
-  const now = Date.parse('2026-12-23T12:30:00Z');
-  const { schedule, ...terms } = calculate({ rate: 30, fee: 1000 });
-  const loan = { id: 'x', createdAt: 1, ...terms, start: '2026-12-22', paidDays: [1] };
-  const input = { amount: 60000, months: 3, method: 'flat', start: '2026-12-20' };
-  const e = editLoan(loan, input, now);
-  assert.deepEqual(e.paidDays, [1, 2, 3]);
-  assert.equal(e.total, 64500);
-  assert.equal(e.fee, 1000);
-  assert.equal(e.start, '2026-12-20');
-  assert.ok(!('id' in e) && !('createdAt' in e) && !('schedule' in e));
-  assert.deepEqual(editLoan(loan, { ...input, start: '2026-12-23' }, now).paidDays, []);
-  assert.equal(editLoan(loan, { ...input, start: '2026-01-01' }, now).paidDays.length, 90);
-});
-
 test('1,60,000 for 5 months has no interest, fee or GST', () => {
   // A loan saved before this rule still has the old rate and fee stored.
   const saved = { amount: 160000, months: 5, rate: 39, fee: 2500, gst: 18, start: '2026-12-22', paidDays: [1] };
@@ -72,6 +57,4 @@ test('1,60,000 for 5 months has no interest, fee or GST', () => {
   }
   assert.ok(calculate({ amount: 160000, months: 6 }).interest > 0);
   assert.ok(calculate({ amount: 165000 }).interest > 0);
-  const input = { amount: 90000, months: 5, method: 'flat', start: '2026-12-22' };
-  assert.equal(editLoan({ ...saved, rate: 0, fee: 0, gst: 0 }, input, 0).total, 104625);
 });

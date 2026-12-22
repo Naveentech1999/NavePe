@@ -68,20 +68,6 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
 
-// The terms of a loan with edits applied. A plain loan changed to anything else gets the usual rate and fee back.
-export function editedTerms(loan, input) {
-  const { rate, fee, gst } = loan && !isPlain(loan) ? loan : DEFAULTS;
-  return calculate({ rate, fee, gst, ...input });
-}
-
-// The fields to save when a loan is edited. Days are marked by schedule only,
-// so the marked days are worked out again from the new terms and loan date.
-export function editLoan(loan, input, now) {
-  const { schedule, ...terms } = editedTerms(loan, input);
-  const paidDays = dueDays({ ...terms, start: input.start, paidDays: [] }, now).map((s) => s.day);
-  return { ...terms, start: input.start, paidDays };
-}
-
 export const istDate = (now) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
 
 export function countdown(ms) {
