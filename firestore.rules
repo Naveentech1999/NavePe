@@ -3,9 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/loans/{loanId} {
       allow read, create, delete: if request.auth != null && request.auth.uid == uid;
-      // Loan terms are fixed once saved; only the paid days can change.
+      // Loan terms, the loan date and the paid days can change; nothing else can.
       allow update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidDays']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'amount', 'months', 'rate', 'fee', 'gst', 'method', 'days', 'instalment', 'gstAmount', 'charges',
+          'received', 'total', 'interest', 'costOfLoan', 'apr', 'start', 'paidDays'
+        ]);
     }
   }
 }

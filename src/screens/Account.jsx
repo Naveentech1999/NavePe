@@ -1,8 +1,14 @@
+import { useState } from 'react';
 import { inr } from '../loan.js';
 import * as store from '../store.js';
 import { niceDate, loanNo } from '../ui.jsx';
+import EditLoan from './EditLoan.jsx';
 
-export default function Account({ user, loan, view }) {
+export default function Account({ user, loan, view, now }) {
+  const [editing, setEditing] = useState(false);
+  const show = (on) => { setEditing(on); window.scrollTo(0, 0); };
+  if (editing) return <EditLoan user={user} loan={loan} now={now} onClose={() => show(false)} />;
+
   return (
     <>
       <section className="card">
@@ -23,6 +29,7 @@ export default function Account({ user, loan, view }) {
           <dt>Last payment</dt><dd>{niceDate(view.end)}</dd>
         </dl>
       </section>
+      <button className="plain" onClick={() => show(true)}>Edit loan</button>
       <button className="plain" onClick={store.logout}>Logout</button>
       <p className="fine">NavePe tracks your loan. It does not lend money or debit your bank.</p>
     </>

@@ -1,4 +1,6 @@
 export const DEFAULTS = { amount: 90000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat' };
+export const MIN_AMOUNT = 50000;
+export const MAX_AMOUNT = 190000;
 export const DAYS_PER_MONTH = 30;
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -60,6 +62,14 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
+
+// The fields to save when a loan is edited. Days are marked by schedule only,
+// so the marked days are worked out again from the new terms and loan date.
+export function editLoan(loan, input, now) {
+  const { schedule, ...terms } = calculate({ ...loan, ...input });
+  const paidDays = dueDays({ ...terms, start: input.start, paidDays: [] }, now).map((s) => s.day);
+  return { ...terms, start: input.start, paidDays };
+}
 
 export const istDate = (now) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
 

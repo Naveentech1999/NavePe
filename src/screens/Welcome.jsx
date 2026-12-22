@@ -34,7 +34,7 @@ export default function Welcome({ onLogin, onSignup }) {
       <div className="sample">
         <VendorSlides />
         <p className="sample-cap">Pay a little every day, the way you earn every day.</p>
-        <p className="sample-pay">{'\u20b950,000 to \u20b91,00,000'} <small>loans, repaid daily</small></p>
+        <p className="sample-pay">{'\u20b950,000 to \u20b91,90,000'} <small>loans, repaid daily</small></p>
       </div>
       <button className="primary" onClick={onSignup}>Create account</button>
       <button className="ghost" onClick={onLogin}>Login</button>
