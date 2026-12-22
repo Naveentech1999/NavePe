@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/loans/{loanId} {
+      allow read, create, delete: if request.auth != null && request.auth.uid == uid;
+      // Loan terms are fixed once saved; only the paid days can change.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidDays']);
+    }
+  }
+}

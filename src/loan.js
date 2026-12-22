@@ -1,0 +1,56 @@
+export const DEFAULTS = { amount: 90000, months: 5, rate: 36, fee: 2500, gst: 18, method: 'flat' };
+export const DAYS_PER_MONTH = 30;
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Daily rate that makes the present value of the instalments equal the cash received.
+function solveDailyRate(received, schedule) {
+  let lo = 0, hi = 0.1;
+  for (let i = 0; i < 100; i++) {
+    const r = (lo + hi) / 2;
+    const pv = schedule.reduce((s, x) => s + x.amount / Math.pow(1 + r, x.day), 0);
+    if (pv > received) lo = r; else hi = r;
+  }
+  return lo;
+}
+
+export function calculate(input) {
+  const { amount, months, rate, fee, gst, method } = { ...DEFAULTS, ...input };
+  const days = months * DAYS_PER_MONTH;
+  const gstAmount = round2((fee * gst) / 100);
+  const charges = round2(fee + gstAmount);
+  const daily = rate / 100 / 365;
+  let instalment;
+  if (method === 'flat') {
+    instalment = Math.ceil(round2((amount + (amount * rate * months) / 1200) / days));
+  } else {
+    instalment = Math.ceil(daily === 0 ? amount / days : (amount * daily) / (1 - Math.pow(1 + daily, -days)));
+  }
+  const flatTotal = round2(amount + (amount * rate * months) / 1200);
+  const schedule = [];
+  let balance = method === 'flat' ? flatTotal : amount;
+  for (let day = 1; day <= days; day++) {
+    if (method !== 'flat') balance = round2(balance * (1 + daily));
+    const pay = day === days ? balance : Math.min(instalment, balance);
+    balance = round2(balance - pay);
+    schedule.push({ day, amount: round2(pay) });
+  }
+  const total = round2(schedule.reduce((s, x) => s + x.amount, 0));
+  const received = round2(amount - charges);
+  return {
+    amount, months, rate, fee, gst, method, days, instalment, gstAmount, charges, received, total,
+    interest: round2(total - amount),
+    costOfLoan: round2(total - received),
+    apr: round2(solveDailyRate(received, schedule) * 365 * 100),
+    schedule,
+  };
+}
+
+export const inr = (n) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n);
+
+export function addDays(isoDate, n) {
+  const d = new Date(isoDate + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
