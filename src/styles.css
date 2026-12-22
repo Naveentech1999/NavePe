@@ -138,6 +138,10 @@ input[type=range] { padding: 0; border: 0; accent-color: var(--green-ink); }
 .auth-top .brand img { width: 56px; height: 56px; }
 .back { color: #fff; padding: 0; font-weight: 700; }
 
+.sorry { text-align: center; padding: 28px 20px; }
+.sorry .face { font-size: 64px; line-height: 1; margin: 0 0 14px; }
+.sorry .primary { margin-top: 18px; }
+
 @keyframes pulse { 50% { opacity: .55; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes drop { from { transform: translate(-50%, -120%); } }

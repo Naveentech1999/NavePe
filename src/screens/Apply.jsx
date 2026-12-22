@@ -45,8 +45,8 @@ export default function Apply({ user, onError }) {
       <section className="card">
         <h1>Add your daily loan</h1>
         <p className="amount">{inr(amount)}</p>
-        <input type="range" aria-label="Loan amount" min="10000" max="200000" step="5000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
-        <p className="range-ends"><span>{inr(10000)}</span><span>{inr(200000)}</span></p>
+        <input type="range" aria-label="Loan amount" min="50000" max="100000" step="5000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+        <p className="range-ends"><span>{inr(50000)}</span><span>{inr(100000)}</span></p>
         <div className="months" role="group" aria-label="Months">
           {[3, 4, 5, 6, 10, 12].map((m) => <button key={m} className={m === months ? 'on' : ''} onClick={() => setMonths(m)}>{m} months</button>)}
         </div>

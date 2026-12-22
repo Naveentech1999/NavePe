@@ -24,11 +24,20 @@ export default function Login({ startNew, onBack }) {
   const [otp, setOtp] = useState(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   const run = async (fn) => {
     setBusy(true);
     setMessage('');
-    try { await fn(); } catch (err) { setMessage(MESSAGES[err.code] || `Could not continue (${err.code || 'error'}).`); } finally { setBusy(false); }
+    try {
+      await fn();
+    } catch (err) {
+      // Firebase returns this for a new account once sign-up is switched off in the console.
+      if (err.code === 'auth/admin-restricted-operation') setClosed(true);
+      else setMessage(MESSAGES[err.code] || `Could not continue (${err.code || 'error'}).`);
+    } finally {
+      setBusy(false);
+    }
   };
   const submit = (e) => {
     e.preventDefault();
@@ -36,6 +45,21 @@ export default function Login({ startNew, onBack }) {
     if (!otp) return run(async () => setOtp(await store.sendOtp(phone.replace(/\s/g, ''), 'recaptcha')));
     return run(() => otp.confirm(code));
   };
+
+  if (closed) {
+    return (
+      <div className="auth">
+        <div className="auth-top"><Brand /></div>
+        <section className="card sorry" role="status">
+          <p className="face" aria-hidden="true">😔</p>
+          <h1>Sorry, new users can't get a loan here</h1>
+          <p>NavePe does not give loans.</p>
+          <p>Better luck next time.</p>
+          <button className="primary" onClick={onBack}>Back</button>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="auth">

@@ -10,6 +10,9 @@ The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`).
 3. For real SMS: link a billing account (Blaze plan) and allow your country under Authentication > Settings > SMS region policy.
 4. Firestore Database > Create, then paste `firestore.rules` into the Rules tab and publish.
 
+5. To keep the app to yourself: create your own account first, then untick **Enable create (sign-up)** under
+   Authentication > Settings > User actions. New users then see a "Sorry" screen.
+
 Never commit or share a service account key.
 
 ## 6 PM update
