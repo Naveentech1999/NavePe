@@ -1,4 +1,4 @@
-export const DEFAULTS = { amount: 90000, months: 5, rate: 36, fee: 2500, gst: 18, method: 'flat' };
+export const DEFAULTS = { amount: 90000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat' };
 export const DAYS_PER_MONTH = 30;
 
 const round2 = (n) => Math.round(n * 100) / 100;
