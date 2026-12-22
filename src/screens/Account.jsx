@@ -2,11 +2,7 @@ import { inr } from '../loan.js';
 import * as store from '../store.js';
 import { niceDate, loanNo } from '../ui.jsx';
 
-export default function Account({ user, loan, view, onError }) {
-  const remove = () => {
-    if (!window.confirm('Remove this loan and its history?')) return;
-    store.removeLoan(user.uid, loan.id).catch(() => onError('Could not remove the loan.'));
-  };
+export default function Account({ user, loan, view }) {
   return (
     <>
       <section className="card">
@@ -28,7 +24,6 @@ export default function Account({ user, loan, view, onError }) {
         </dl>
       </section>
       <button className="plain" onClick={store.logout}>Logout</button>
-      <button className="plain danger" onClick={remove}>Remove this loan</button>
       <p className="fine">NavePe tracks your loan. It does not lend money or debit your bank.</p>
     </>
   );

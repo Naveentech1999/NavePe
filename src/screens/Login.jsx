@@ -9,7 +9,7 @@ const MESSAGES = {
   'auth/billing-not-enabled': 'Phone OTP needs the Firebase Blaze plan.',
   'auth/invalid-credential': 'Wrong email or password.',
   'auth/email-already-in-use': 'This email already has an account. Please login.',
-  'auth/invalid-phone-number': 'Enter the number with country code, for example +91 98765 43210.',
+  'auth/invalid-phone-number': 'Enter a valid 10-digit mobile number.',
   'auth/invalid-verification-code': 'That OTP is not correct.',
   'auth/too-many-requests': 'Too many tries. Please wait and try again.',
 };
@@ -19,7 +19,7 @@ export default function Login({ startNew, onBack }) {
   const [isNew, setNew] = useState(startNew);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('+91');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [otp, setOtp] = useState(null);
   const [message, setMessage] = useState('');
@@ -42,7 +42,7 @@ export default function Login({ startNew, onBack }) {
   const submit = (e) => {
     e.preventDefault();
     if (mode === 'email') return run(() => (isNew ? store.emailSignup : store.emailLogin)(email, password));
-    if (!otp) return run(async () => setOtp(await store.sendOtp(phone.replace(/\s/g, ''), 'recaptcha')));
+    if (!otp) return run(async () => setOtp(await store.sendOtp('+91' + phone, 'recaptcha')));
     return run(() => otp.confirm(code));
   };
 
@@ -81,7 +81,22 @@ export default function Login({ startNew, onBack }) {
             </>
           ) : (
             <>
-              <label>Mobile number with country code<input type="tel" required value={phone} onChange={(e) => { setPhone(e.target.value); setOtp(null); }} /></label>
+              <label>
+                Mobile number
+                <div className="phone-field">
+                  <span>+91</span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    required
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    value={phone}
+                    onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setOtp(null); }}
+                  />
+                </div>
+              </label>
               {otp && <label>OTP<input inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} /></label>}
             </>
           )}

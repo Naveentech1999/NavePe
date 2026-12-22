@@ -93,6 +93,10 @@ label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color:
 form label { margin-bottom: 12px; }
 input, select { width: 100%; padding: 11px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; color: var(--ink); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone-field { display: flex; align-items: stretch; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.phone-field span { display: flex; align-items: center; padding: 0 11px; background: var(--mist); color: var(--ink); font-weight: 700; border-right: 1.5px solid var(--line); }
+.phone-field input { border: 0; border-radius: 0; flex: 1; min-width: 0; }
+.phone-field input:focus-visible { outline-offset: -2px; }
 .add { margin-top: 16px; }
 .card .fine { margin-bottom: 0; }
 input[type=range] { padding: 0; border: 0; accent-color: var(--green-ink); }
