@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Brand } from '../ui.jsx';
 
 const SLIDES = [
-  { src: '/vendors/1-milk.webp', alt: 'A milk delivery rider with his scooter' },
   { src: '/vendors/2-vegetables.webp', alt: 'A vegetable cart seller at his stall' },
+  { src: '/vendors/1-milk.webp', alt: 'A milk delivery rider with his scooter' },
   { src: '/vendors/3-tea.webp', alt: 'A tea seller pouring tea at his stand' },
   { src: '/vendors/4-shop.webp', alt: 'A small grocery shop and its owners' },
 ];
@@ -15,7 +15,7 @@ function VendorSlides() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <div className="slides" role="img" aria-label="Photos of daily earners: a milk delivery rider, a vegetable cart, a tea seller and a grocery shop">
+    <div className="slides" role="img" aria-label="Photos of daily earners: a vegetable cart, a milk delivery rider, a tea seller and a grocery shop">
       {SLIDES.map((s, n) => (
         <img key={s.src} src={s.src} alt="" aria-hidden="true" className={n === i ? 'on' : ''} />
       ))}

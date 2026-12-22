@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, addDays, dueDays, loanView, countdown, istDate } from '../src/loan.js';
+import { calculate, canEditAmount, changeAmount, addDays, dueDays, loanView, countdown, istDate } from '../src/loan.js';
 
 test('flat 39% on 90,000 for 5 months', () => {
   const q = calculate({});
@@ -57,4 +57,14 @@ test('1,60,000 for 5 months has no interest, fee or GST', () => {
   }
   assert.ok(calculate({ amount: 160000, months: 6 }).interest > 0);
   assert.ok(calculate({ amount: 165000 }).interest > 0);
+});
+
+test('only the plain loan can change amount, and it stays plain', () => {
+  const saved = { amount: 160000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat', start: '2026-12-22', paidDays: [1, 2] };
+  assert.ok(canEditAmount(loanView(saved)));
+  assert.ok(!canEditAmount(loanView({ ...saved, amount: 90000 })));
+  assert.ok(!canEditAmount(loanView({ ...saved, months: 6 })));
+  const v = loanView({ ...saved, ...changeAmount(saved, 150000) });
+  assert.deepEqual([v.instalment, v.total, v.interest, v.charges, v.balance], [1000, 150000, 0, 0, 148000]);
+  assert.ok(canEditAmount(v));
 });

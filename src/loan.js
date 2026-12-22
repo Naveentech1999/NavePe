@@ -3,7 +3,7 @@ export const MIN_AMOUNT = 50000;
 export const MAX_AMOUNT = 190000;
 export const DAYS_PER_MONTH = 30;
 
-// This one loan is only split into days: no interest, fee or GST.
+// A loan added with these terms is only split into days: no interest, fee or GST.
 const isPlain = ({ amount, months }) => amount === 160000 && months === 5;
 const PLAIN_TERMS = { rate: 0, fee: 0, gst: 0 };
 
@@ -67,6 +67,15 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
+
+// The amount can change only on a loan with no interest or fee. Those zeros are saved
+// with it, so the loan stays that way at its new amount.
+export const canEditAmount = (view) => view.rate === 0 && view.fee === 0;
+
+export function changeAmount(loan, amount) {
+  const { schedule, ...terms } = calculate({ ...loan, ...PLAIN_TERMS, amount });
+  return terms;
+}
 
 export const istDate = (now) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
 

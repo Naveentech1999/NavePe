@@ -51,4 +51,6 @@ export const addLoan = (uid, loan) => addDoc(loansRef(uid), loan);
 export const markPaid = (uid, loanId, days) =>
   updateDoc(doc(db, 'users', uid, 'loans', loanId), { paidDays: arrayUnion(...days) });
 
+export const updateLoan = (uid, loanId, fields) => updateDoc(doc(db, 'users', uid, 'loans', loanId), fields);
+
 export const removeLoan = (uid, loanId) => deleteDoc(doc(db, 'users', uid, 'loans', loanId));

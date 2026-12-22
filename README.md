@@ -28,4 +28,6 @@ This records the schedule only: no money moves. It runs while the app is open an
 - Flat: (amount + amount x rate x months / 12) / days.
 - Reducing: daily rate = yearly rate / 365.
 - A loan of exactly 1,60,000 for 5 months has no interest, fee or GST: amount / 150 days.
+  Account > Edit loan amount appears only for that loan, and it stays interest-free at the new amount.
+  It needs the current `firestore.rules` published.
 - Processing fee plus 18% GST is assumed to be deducted from the loan amount.

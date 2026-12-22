@@ -1,11 +1,22 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The loan that is only split into days, with no interest or fee.
+    function isPlain(loan) {
+      return (loan.amount == 160000 && loan.months == 5) || (loan.rate == 0 && loan.fee == 0);
+    }
     match /users/{uid}/loans/{loanId} {
       allow read, create, delete: if request.auth != null && request.auth.uid == uid;
-      // Loan terms are fixed once saved; only the paid days can change.
+      // The paid days can always change. The amount can change only on a plain loan, which must stay plain.
       allow update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidDays']);
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidDays'])
+          || (isPlain(resource.data)
+            && request.resource.data.rate == 0 && request.resource.data.fee == 0
+            && request.resource.data.amount >= 50000 && request.resource.data.amount <= 190000
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'amount', 'rate', 'fee', 'gst', 'instalment', 'gstAmount', 'charges',
+              'received', 'total', 'interest', 'costOfLoan', 'apr'
+            ])));
     }
   }
 }
