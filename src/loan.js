@@ -60,3 +60,31 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
+
+export const istDate = (now) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);
+
+export function countdown(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(s / 86400);
+  const time = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  return days ? `${days}d ${time}` : time;
+}
+
+// Everything the screens show about one saved loan.
+export function loanView(loan) {
+  const { schedule, ...terms } = calculate(loan);
+  const paid = new Set(loan.paidDays);
+  let balance = terms.total;
+  const rows = schedule.map((s) => {
+    const isPaid = paid.has(s.day);
+    if (isPaid) balance = round2(balance - s.amount);
+    return { ...s, date: addDays(loan.start, s.day), paid: isPaid, balance };
+  });
+  return {
+    ...terms, rows, balance,
+    paidAmount: round2(terms.total - balance),
+    paidRows: rows.filter((r) => r.paid),
+    next: rows.find((r) => !r.paid),
+    end: rows[rows.length - 1].date,
+  };
+}

@@ -1,7 +1,7 @@
-# NAVEPE
+# NavePe
 
-Daily-repayment loan calculator and tracker (React, Vite, Firebase, Vercel).
-It records and calculates loans. It does not lend, disburse or collect money.
+Daily finance loan demo (React, Vite, Firebase, Vercel): apply flow, loan dashboard with a live countdown,
+daily collection card, passbook and alerts. It does not lend, disburse or collect money.
 
 ## Firebase setup
 The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`). In the Firebase console:
