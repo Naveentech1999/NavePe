@@ -32,4 +32,5 @@ from the new loan date.
 - 30 days per month; first payment is due the day after the loan date.
 - Flat: (amount + amount x rate x months / 12) / days.
 - Reducing: daily rate = yearly rate / 365.
+- A loan of exactly 1,60,000 for 5 months has no interest, fee or GST: amount / 150 days.
 - Processing fee plus 18% GST is assumed to be deducted from the loan amount.

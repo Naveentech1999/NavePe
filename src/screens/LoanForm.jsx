@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { calculate, inr, istDate, MIN_AMOUNT, MAX_AMOUNT } from '../loan.js';
+import { editedTerms, inr, istDate, MIN_AMOUNT, MAX_AMOUNT } from '../loan.js';
 
 // The loan inputs with a live quote, shared by adding and editing a loan.
 export default function LoanForm({ title, loan, submitLabel, onSubmit, busy, note, children }) {
@@ -8,7 +8,7 @@ export default function LoanForm({ title, loan, submitLabel, onSubmit, busy, not
   const [method, setMethod] = useState(loan?.method ?? 'flat');
   const [start, setStart] = useState(loan?.start ?? istDate(Date.now()));
   const input = { amount, months, method, start };
-  const q = calculate({ ...loan, ...input });
+  const q = editedTerms(loan, input);
 
   return (
     <>

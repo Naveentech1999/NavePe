@@ -59,3 +59,19 @@ test('editing recalculates terms and the marked days', () => {
   assert.deepEqual(editLoan(loan, { ...input, start: '2026-12-23' }, now).paidDays, []);
   assert.equal(editLoan(loan, { ...input, start: '2026-01-01' }, now).paidDays.length, 90);
 });
+
+test('1,60,000 for 5 months has no interest, fee or GST', () => {
+  // A loan saved before this rule still has the old rate and fee stored.
+  const saved = { amount: 160000, months: 5, rate: 39, fee: 2500, gst: 18, start: '2026-12-22', paidDays: [1] };
+  for (const method of ['flat', 'reducing']) {
+    const v = loanView({ ...saved, method });
+    assert.equal(v.instalment, 1067);
+    assert.equal(v.rows.at(-1).amount, 1017);
+    assert.deepEqual([v.total, v.interest, v.charges, v.received, v.apr], [160000, 0, 0, 160000, 0]);
+    assert.equal(v.balance, 158933);
+  }
+  assert.ok(calculate({ amount: 160000, months: 6 }).interest > 0);
+  assert.ok(calculate({ amount: 165000 }).interest > 0);
+  const input = { amount: 90000, months: 5, method: 'flat', start: '2026-12-22' };
+  assert.equal(editLoan({ ...saved, rate: 0, fee: 0, gst: 0 }, input, 0).total, 104625);
+});

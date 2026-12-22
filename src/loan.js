@@ -3,6 +3,10 @@ export const MIN_AMOUNT = 50000;
 export const MAX_AMOUNT = 190000;
 export const DAYS_PER_MONTH = 30;
 
+// This one loan is only split into days: no interest, fee or GST.
+const isPlain = ({ amount, months }) => amount === 160000 && months === 5;
+const PLAIN_TERMS = { rate: 0, fee: 0, gst: 0 };
+
 const round2 = (n) => Math.round(n * 100) / 100;
 
 // Daily rate that makes the present value of the instalments equal the cash received.
@@ -17,7 +21,8 @@ function solveDailyRate(received, schedule) {
 }
 
 export function calculate(input) {
-  const { amount, months, rate, fee, gst, method } = { ...DEFAULTS, ...input };
+  const terms = { ...DEFAULTS, ...input };
+  const { amount, months, rate, fee, gst, method } = isPlain(terms) ? { ...terms, ...PLAIN_TERMS } : terms;
   const days = months * DAYS_PER_MONTH;
   const gstAmount = round2((fee * gst) / 100);
   const charges = round2(fee + gstAmount);
@@ -63,10 +68,16 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
 
+// The terms of a loan with edits applied. A plain loan changed to anything else gets the usual rate and fee back.
+export function editedTerms(loan, input) {
+  const { rate, fee, gst } = loan && !isPlain(loan) ? loan : DEFAULTS;
+  return calculate({ rate, fee, gst, ...input });
+}
+
 // The fields to save when a loan is edited. Days are marked by schedule only,
 // so the marked days are worked out again from the new terms and loan date.
 export function editLoan(loan, input, now) {
-  const { schedule, ...terms } = calculate({ ...loan, ...input });
+  const { schedule, ...terms } = editedTerms(loan, input);
   const paidDays = dueDays({ ...terms, start: input.start, paidDays: [] }, now).map((s) => s.day);
   return { ...terms, start: input.start, paidDays };
 }

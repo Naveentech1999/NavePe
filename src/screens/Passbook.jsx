@@ -19,7 +19,7 @@ export default function Passbook({ loan, view }) {
           {view.paidRows.slice().reverse().map((r) => (
             <Entry key={r.day} icon="check" tone="good" title={`Day ${r.day} instalment`} note={`${niceDate(r.date)}, 6:00 PM`} amount={inr(r.amount)} after={`Bal ${inr(r.balance)}`} />
           ))}
-          <Entry icon="passbook" title="Processing fee and GST" note={niceDate(loan.start)} amount={inr(view.charges)} />
+          {view.charges > 0 && <Entry icon="passbook" title="Processing fee and GST" note={niceDate(loan.start)} amount={inr(view.charges)} />}
           <Entry icon="passbook" title="Loan added" note={niceDate(loan.start)} amount={inr(view.amount)} />
         </ul>
       ) : (
