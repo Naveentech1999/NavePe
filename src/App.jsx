@@ -5,6 +5,7 @@ import { Brand, Icon } from './ui.jsx';
 import Welcome from './screens/Welcome.jsx';
 import Login from './screens/Login.jsx';
 import Apply from './screens/Apply.jsx';
+import Intro from './screens/Intro.jsx';
 import Home from './screens/Home.jsx';
 import Passbook from './screens/Passbook.jsx';
 import Alerts from './screens/Alerts.jsx';
@@ -80,6 +81,7 @@ export default function App() {
   const [tab, setTab] = useState('home');
   const [auth, setAuth] = useState(null); // null shows the welcome screen
   const [error, setError] = useState('');
+  const [started, setStarted] = useState(false);
   const now = useNow();
   const online = useOnline();
 
@@ -89,6 +91,7 @@ export default function App() {
     setTab('home');
     setAuth(null);
     setError('');
+    setStarted(false);
     if (!user) return;
     return store.watchLoans(user.uid, setLoans, () => setError('Could not load your loan. Check that the Firestore rules are published.'));
   }, [user?.uid]);
@@ -112,7 +115,7 @@ export default function App() {
       <main>
         {error && <p className="error" role="alert">{error}</p>}
         {!loans ? (error ? <p className="links"><button onClick={store.logout}>Logout</button></p> : <p className="muted">Loading your loan…</p>)
-          : !loan ? <Apply user={user} onError={setError} />
+          : !loan ? (started ? <Apply user={user} onError={setError} /> : <Intro onStart={() => setStarted(true)} />)
           : tab === 'home' ? <Home {...screen} openPassbook={() => open('passbook')} />
           : tab === 'passbook' ? <Passbook {...screen} />
           : tab === 'alerts' ? <Alerts {...screen} />
