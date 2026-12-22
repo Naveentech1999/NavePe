@@ -124,13 +124,19 @@ input[type=range] { padding: 0; border: 0; accent-color: var(--green-ink); }
 .welcome .brand { font-size: 28px; }
 .welcome .brand img { width: 52px; height: 52px; }
 .welcome h1 { font-size: 32px; letter-spacing: -.6px; margin: 30px 0 20px; }
-.sample { background: #fff; color: var(--ink); border-radius: 20px; padding: 16px; margin-bottom: auto; }
+.sample { background: #fff; color: var(--ink); border-radius: 20px; padding: 18px 16px; margin-bottom: auto; text-align: center; }
 .sample p { margin: 0; font-weight: 700; }
-.sample .sample-pay { font-size: 30px; font-weight: 800; margin-bottom: 12px; }
-.sample-pay small { display: inline; }
+.vendors { width: 100%; height: auto; margin-bottom: 6px; }
+.bob-a, .bob-b { transform-origin: 78px 138px; animation: sway 2.6s ease-in-out infinite; }
+.bob-b { transform-origin: 238px 140px; animation-delay: .5s; }
+.can { transform-origin: 50px 118px; animation: tip 2.6s ease-in-out infinite; }
+.sample-cap { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+.sample .sample-pay { font-size: 22px; font-weight: 800; margin-bottom: 4px; color: var(--navy-2); }
+.sample-pay small { display: inline; font-weight: 600; color: var(--muted); }
 .welcome .primary { margin-top: 24px; }
 .welcome .fine { color: #b7c6e2; }
-.filling i.fill { animation: fill .3s forwards; }
+@keyframes sway { 50% { transform: translateY(-3px) rotate(.6deg); } }
+@keyframes tip { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 60% { transform: rotate(2deg); } }
 
 .auth { min-height: 100vh; min-height: 100dvh; padding: 14px; background: linear-gradient(var(--navy) 190px, var(--mist) 190px); }
 .auth-top { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; color: #fff; padding: 8px 6px 28px; }
