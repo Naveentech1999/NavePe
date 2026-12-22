@@ -4,7 +4,7 @@ import { niceDate, loanNo } from '../ui.jsx';
 
 export default function Account({ user, loan, view, onError }) {
   const remove = () => {
-    if (!window.confirm('Remove this demo loan and its payment history?')) return;
+    if (!window.confirm('Remove this loan and its history?')) return;
     store.removeLoan(user.uid, loan.id).catch(() => onError('Could not remove the loan.'));
   };
   return (
@@ -29,7 +29,7 @@ export default function Account({ user, loan, view, onError }) {
       </section>
       <button className="plain" onClick={store.logout}>Logout</button>
       <button className="plain danger" onClick={remove}>Remove this loan</button>
-      <p className="fine">NavePe is a demo. It does not lend, disburse or collect money.</p>
+      <p className="fine">NavePe tracks your loan. It does not lend money or debit your bank.</p>
     </>
   );
 }

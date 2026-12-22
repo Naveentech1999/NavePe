@@ -34,9 +34,9 @@ function useOnline() {
   return online;
 }
 
-// Dummy auto-debit: once 6 PM passes, the day is marked paid. No money moves.
+// Once 6 PM passes, that day is marked on the card. It records the schedule only and never debits a bank.
 // It runs while the app is open, and catches up on missed days the next time it opens.
-function useDemoAutoDebit(user, loans, now, onError) {
+function useDailyMark(user, loans, now, onError) {
   const [messages, setMessages] = useState([]);
   const tried = useRef(new Set());
 
@@ -52,15 +52,15 @@ function useDemoAutoDebit(user, loans, now, onError) {
       const total = inr(due.reduce((t, s) => t + s.amount, 0));
       const what = due.length === 1 ? `day ${due[0].day}` : `${due.length} days`;
       store.markPaid(user.uid, loan.id, due.map((s) => s.day))
-        .then(() => setMessages((m) => [...m, `${total} marked paid for ${what}.`]))
-        .catch(() => onError('Could not save the demo auto-debit. Check the Firestore rules.'));
+        .then(() => setMessages((m) => [...m, `${total} marked for ${what}.`]))
+        .catch(() => onError('Could not save the daily mark. Check the Firestore rules.'));
     }
   }, [user?.uid, loans, now]);
 
   return [messages, () => setMessages([])];
 }
 
-// How many payment alerts this browser has already shown, for the unread badge.
+// How many alerts this browser has already shown, for the unread badge.
 function useUnread(loanId, count, viewing) {
   const [seen, setSeen] = useState({});
   const key = `navepe-seen-${loanId}`;
@@ -93,7 +93,7 @@ export default function App() {
     return store.watchLoans(user.uid, setLoans, () => setError('Could not load your loan. Check that the Firestore rules are published.'));
   }, [user?.uid]);
 
-  const [debits, dismiss] = useDemoAutoDebit(user, loans, now, setError);
+  const [debits, dismiss] = useDailyMark(user, loans, now, setError);
   const loan = loans ? [...loans].sort((a, b) => b.createdAt - a.createdAt)[0] : undefined;
   const view = useMemo(() => loan && loanView(loan), [loan]);
   const unread = useUnread(loan?.id, view?.paidRows.length ?? 0, tab === 'alerts');
@@ -108,7 +108,6 @@ export default function App() {
       <header>
         <Brand />
         <span className="state"><i className={online ? 'live' : ''} />{online ? 'Live' : 'Offline'}</span>
-        <span className="chip">Demo</span>
       </header>
       <main>
         {error && <p className="error" role="alert">{error}</p>}
@@ -133,9 +132,9 @@ export default function App() {
         <div className="notice" role="status">
           <img src="/logo.png" alt="" />
           <div>
-            <strong>Auto-debit (demo)</strong>
+            <strong>6 PM update</strong>
             {debits.map((m, i) => <p key={i}>{m}</p>)}
-            <p>This is a dummy message. No money left your bank account.</p>
+            <p>NavePe does not debit your bank. Pay your lender as usual.</p>
           </div>
           <button onClick={dismiss}>OK</button>
         </div>

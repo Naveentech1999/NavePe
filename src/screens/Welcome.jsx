@@ -16,7 +16,7 @@ export default function Welcome({ onLogin, onSignup }) {
       </div>
       <button className="primary" onClick={onSignup}>Create account</button>
       <button className="ghost" onClick={onLogin}>Login</button>
-      <p className="fine">NavePe is a demo. It does not lend, disburse or collect money.</p>
+      <p className="fine">NavePe tracks your loan. It does not lend money or debit your bank.</p>
     </div>
   );
 }

@@ -3,14 +3,13 @@ import { calculate, inr, istDate } from '../loan.js';
 import * as store from '../store.js';
 import { Icon } from '../ui.jsx';
 
-const STEPS = ['Application received', 'Checking details', 'Approved (demo)', 'Setting up 6 PM auto-debit'];
+const STEPS = ['Saving your loan', 'Working out the daily amount', 'Building your collection card', 'Setting the 6 PM update'];
 
 export default function Apply({ user, onError }) {
   const [amount, setAmount] = useState(90000);
   const [months, setMonths] = useState(5);
   const [method, setMethod] = useState('flat');
   const [start, setStart] = useState(istDate(Date.now()));
-  const [agreed, setAgreed] = useState(false);
   const [step, setStep] = useState(-1);
   const q = calculate({ amount, months, method });
 
@@ -44,7 +43,7 @@ export default function Apply({ user, onError }) {
   return (
     <>
       <section className="card">
-        <h1>Daily finance loan</h1>
+        <h1>Add your daily loan</h1>
         <p className="amount">{inr(amount)}</p>
         <input type="range" aria-label="Loan amount" min="10000" max="200000" step="5000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
         <p className="range-ends"><span>{inr(10000)}</span><span>{inr(200000)}</span></p>
@@ -71,11 +70,8 @@ export default function Apply({ user, onError }) {
           </label>
           <label>Loan date<input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
         </div>
-        <label className="agree">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          This is a demo. No money will be paid to me or taken from me.
-        </label>
-        <button className="primary" disabled={!agreed || !start} onClick={() => setStep(0)}>Apply for {inr(amount)}</button>
+        <button className="primary add" disabled={!start} onClick={() => setStep(0)}>Add {inr(amount)} loan</button>
+        <p className="fine">NavePe tracks this loan. It does not pay out or take money.</p>
       </section>
       <p className="links"><button onClick={store.logout}>Logout</button></p>
     </>

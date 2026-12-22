@@ -22,7 +22,7 @@ test('reducing balance clears the loan', () => {
 
 test('dates roll over months', () => assert.equal(addDays('2026-12-31', 1), '2027-01-01'));
 
-test('demo auto-debit is due from 6 PM India time', () => {
+test('the daily mark is due from 6 PM India time', () => {
   const loan = { start: '2026-12-22', paidDays: [] };
   assert.equal(dueDays(loan, Date.parse('2026-12-23T12:29:59Z')).length, 0);
   assert.equal(dueDays(loan, Date.parse('2026-12-23T12:30:00Z')).length, 1);

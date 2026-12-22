@@ -1,7 +1,7 @@
 export const niceDate = (iso, year = true) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: year ? 'numeric' : undefined, timeZone: 'UTC' });
 
-export const loanNo = (id) => 'NPD-' + id.slice(-6).toUpperCase();
+export const loanNo = (id) => 'NP-' + id.slice(-6).toUpperCase();
 
 export const Brand = () => (
   <span className="brand"><img src="/logo.png" alt="" /><span>Nave<b>Pe</b></span></span>

@@ -11,16 +11,16 @@ export default function Passbook({ loan, view }) {
     <section className="card">
       <h1>Passbook</h1>
       <div className="switch">
-        <button className={tab === 'paid' ? 'on' : ''} onClick={() => setTab('paid')}>Paid</button>
+        <button className={tab === 'paid' ? 'on' : ''} onClick={() => setTab('paid')}>Marked</button>
         <button className={tab === 'upcoming' ? 'on' : ''} onClick={() => setTab('upcoming')}>Upcoming</button>
       </div>
       {tab === 'paid' ? (
         <ul>
           {view.paidRows.slice().reverse().map((r) => (
-            <Entry key={r.day} icon="check" tone="good" title={`Day ${r.day} auto-debit`} note={`${niceDate(r.date)}, 6:00 PM, demo`} amount={inr(r.amount)} after={`Bal ${inr(r.balance)}`} />
+            <Entry key={r.day} icon="check" tone="good" title={`Day ${r.day} instalment`} note={`${niceDate(r.date)}, 6:00 PM`} amount={inr(r.amount)} after={`Bal ${inr(r.balance)}`} />
           ))}
-          <Entry icon="passbook" title="Processing fee and GST" note={`${niceDate(loan.start)}, demo`} amount={inr(view.charges)} />
-          <Entry icon="passbook" title="Loan added" note={`${niceDate(loan.start)}, demo`} amount={inr(view.amount)} />
+          <Entry icon="passbook" title="Processing fee and GST" note={niceDate(loan.start)} amount={inr(view.charges)} />
+          <Entry icon="passbook" title="Loan added" note={niceDate(loan.start)} amount={inr(view.amount)} />
         </ul>
       ) : (
         <>

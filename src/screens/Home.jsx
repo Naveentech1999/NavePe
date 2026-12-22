@@ -12,22 +12,22 @@ export default function Home({ loan, view, now, openPassbook }) {
   return (
     <>
       <section className="hero">
-        <p className="row"><span>Balance to pay</span><span>{loanNo(loan.id)}</span></p>
+        <p className="row"><span>Balance by schedule</span><span>{loanNo(loan.id)}</span></p>
         <p className="balance">{inr(view.balance)}</p>
         <progress max={view.days} value={view.paidRows.length} />
-        <p className="row"><span>{view.paidRows.length} of {view.days} days paid</span><span>Total {inr(view.total)}</span></p>
+        <p className="row"><span>{view.paidRows.length} of {view.days} days marked</span><span>Total {inr(view.total)}</span></p>
         <div className="next">
           {next ? (
             <>
               <p>
-                {inr(next.amount)} auto-debit
+                {inr(next.amount)} due
                 <small>{next.date === today ? 'Today' : niceDate(next.date)} at 6:00 PM</small>
               </p>
               <p className="timer" role="timer">{wait > 0 ? countdown(wait) : 'Processing'}</p>
             </>
-          ) : <p>Loan fully repaid</p>}
+          ) : <p>All {view.days} days are marked</p>}
         </div>
-        {paidToday && <p className="today-done">Today's payment is marked paid</p>}
+        {paidToday && <p className="today-done">Today's instalment is marked</p>}
       </section>
 
       <dl className="stats">
@@ -39,12 +39,12 @@ export default function Home({ loan, view, now, openPassbook }) {
       <DayCard view={view} today={today} />
 
       <section className="card">
-        <div className="row"><h2>Recent payments</h2><button className="link" onClick={openPassbook}>View passbook</button></div>
+        <div className="row"><h2>Recent days</h2><button className="link" onClick={openPassbook}>View passbook</button></div>
         {recent.length ? (
           <ul>
-            {recent.map((r) => <Entry key={r.day} icon="check" tone="good" title={`Day ${r.day} auto-debit`} note={`${niceDate(r.date)}, 6:00 PM, demo`} amount={inr(r.amount)} />)}
+            {recent.map((r) => <Entry key={r.day} icon="check" tone="good" title={`Day ${r.day} instalment`} note={`${niceDate(r.date)}, 6:00 PM`} amount={inr(r.amount)} />)}
           </ul>
-        ) : <p className="muted">Your first auto-debit is on {niceDate(next.date)} at 6:00 PM.</p>}
+        ) : <p className="muted">Your first instalment is due on {niceDate(next.date)} at 6:00 PM.</p>}
       </section>
     </>
   );
@@ -62,12 +62,12 @@ function DayCard({ view, today }) {
           <button
             key={r.day}
             className={`${r.paid ? 'paid' : ''} ${r.date === today ? 'today' : ''} ${r.day === row.day ? 'picked' : ''}`}
-            aria-label={`Day ${r.day}, ${niceDate(r.date)}, ${r.paid ? 'paid' : 'not paid yet'}`}
+            aria-label={`Day ${r.day}, ${niceDate(r.date)}, ${r.paid ? 'marked' : 'not marked yet'}`}
             onClick={() => setPicked(r.day)}
           >{r.day}</button>
         ))}
       </div>
-      <p className="muted">Day {row.day}, {niceDate(row.date)}: {inr(row.amount)} {row.paid ? 'marked paid' : 'due at 6:00 PM'}</p>
+      <p className="muted">Day {row.day}, {niceDate(row.date)}: {inr(row.amount)} {row.paid ? 'marked' : 'due at 6:00 PM'}</p>
     </section>
   );
 }

@@ -55,7 +55,7 @@ export function addDays(isoDate, n) {
   return d.toISOString().slice(0, 10);
 }
 
-// Demo auto-debit runs at 6:00 PM India / Sri Lanka time (UTC+05:30).
+// The daily mark happens at 6:00 PM India / Sri Lanka time (UTC+05:30).
 export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 
 export const dueDays = (loan, now) =>
