@@ -3,13 +3,12 @@
 Daily-repayment loan calculator and tracker (React, Vite, Firebase, Vercel).
 It records and calculates loans. It does not lend, disburse or collect money.
 
-## Connect Firebase
-1. console.firebase.google.com > create a project > add a **Web app**.
-2. Authentication > Sign-in method: enable **Email/Password** and **Phone**.
-   Real SMS needs the Blaze (pay as you go) plan; test numbers are free.
-3. Authentication > Settings > Authorized domains: add your Vercel domain.
+## Firebase setup
+The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`). In the Firebase console:
+1. Authentication > Sign-in method: enable **Email/Password** and **Phone**.
+2. Authentication > Settings > Authorized domains: add your Vercel domain.
+3. For real SMS: link a billing account (Blaze plan) and allow your country under Authentication > Settings > SMS region policy.
 4. Firestore Database > Create, then paste `firestore.rules` into the Rules tab and publish.
-5. In Vercel > Settings > Environment Variables add the four values in `.env.example`, then redeploy.
 
 Never commit or share a service account key.
 

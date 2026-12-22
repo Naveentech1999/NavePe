@@ -31,7 +31,6 @@ export default function App() {
           {user ? <button onClick={() => { store.logout(); go('home'); }}>Logout</button> : <button onClick={() => go('login')}>Login</button>}
         </nav>
       </header>
-      {!store.isLive && <p className="banner">Demo mode: Firebase is not connected yet. Data stays in this browser only.</p>}
       <main>
         {error && <p className="error" role="alert">{error}</p>}
         {current === 'home' && <Home user={user} go={go} onError={setError} />}
@@ -110,6 +109,18 @@ function Home({ user, go, onError }) {
   );
 }
 
+const MESSAGES = {
+  'auth/operation-not-allowed': 'This login method, or SMS to this country, is not switched on in Firebase yet.',
+  'auth/configuration-not-found': 'Login is not set up in Firebase Authentication yet.',
+  'auth/unauthorized-domain': 'Add this website to the authorized domains in Firebase Authentication.',
+  'auth/billing-not-enabled': 'Phone OTP needs the Firebase Blaze plan.',
+  'auth/invalid-credential': 'Wrong email or password.',
+  'auth/email-already-in-use': 'This email already has an account. Please login.',
+  'auth/invalid-phone-number': 'Enter the number with country code, for example +91 98765 43210.',
+  'auth/invalid-verification-code': 'That OTP is not correct.',
+  'auth/too-many-requests': 'Too many tries. Please wait and try again.',
+};
+
 function Login() {
   const [mode, setMode] = useState('email');
   const [isNew, setNew] = useState(false);
@@ -121,20 +132,10 @@ function Login() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (!store.isLive) {
-    return (
-      <section className="card narrow">
-        <h2>Login</h2>
-        <p>Phone OTP and email login start working once Firebase is connected.</p>
-        <button className="primary" onClick={store.demoLogin}>Continue in demo mode</button>
-      </section>
-    );
-  }
-
   const run = async (fn) => {
     setBusy(true);
     setMessage('');
-    try { await fn(); } catch (err) { setMessage(`Could not continue (${err.code || 'error'}).`); } finally { setBusy(false); }
+    try { await fn(); } catch (err) { setMessage(MESSAGES[err.code] || `Could not continue (${err.code || 'error'}).`); } finally { setBusy(false); }
   };
   const submit = (e) => {
     e.preventDefault();
