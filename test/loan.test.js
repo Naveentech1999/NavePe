@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, addDays } from '../src/loan.js';
+import { calculate, addDays, dueDays } from '../src/loan.js';
 
 test('flat 36% on 90,000 for 5 months', () => {
   const q = calculate({});
@@ -21,3 +21,11 @@ test('reducing balance clears the loan', () => {
 });
 
 test('dates roll over months', () => assert.equal(addDays('2026-12-31', 1), '2027-01-01'));
+
+test('demo auto-debit is due from 6 PM India time', () => {
+  const loan = { start: '2026-12-22', paidDays: [] };
+  assert.equal(dueDays(loan, Date.parse('2026-12-23T12:29:59Z')).length, 0);
+  assert.equal(dueDays(loan, Date.parse('2026-12-23T12:30:00Z')).length, 1);
+  assert.equal(dueDays({ ...loan, paidDays: [1] }, Date.parse('2026-12-23T12:30:00Z')).length, 0);
+  assert.equal(dueDays(loan, Date.parse('2027-12-01T00:00:00Z')).length, 150);
+});

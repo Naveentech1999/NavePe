@@ -3,7 +3,7 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber, signOut,
 } from 'firebase/auth';
-import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, arrayUnion } from 'firebase/firestore';
 import config from './firebaseConfig.js';
 
 const app = initializeApp(config);
@@ -35,5 +35,5 @@ export const watchLoans = (uid, cb, onError) =>
 
 export const addLoan = (uid, loan) => addDoc(loansRef(uid), loan);
 
-export const setPaid = (uid, loanId, day, paid) =>
-  updateDoc(doc(db, 'users', uid, 'loans', loanId), { paidDays: paid ? arrayUnion(day) : arrayRemove(day) });
+export const markPaid = (uid, loanId, days) =>
+  updateDoc(doc(db, 'users', uid, 'loans', loanId), { paidDays: arrayUnion(...days) });

@@ -1,9 +1,43 @@
-import { useEffect, useState } from 'react';
-import { DEFAULTS, calculate, inr, addDays } from './loan.js';
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULTS, calculate, inr, addDays, dueDays } from './loan.js';
 import * as store from './store.js';
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const niceDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Dummy auto-debit: once 6 PM passes, the day is marked paid. No money moves.
+// It runs while the app is open, and catches up on missed days the next time it opens.
+function useDemoAutoDebit(user, loans, onError) {
+  const [messages, setMessages] = useState([]);
+  const [now, setNow] = useState(Date.now());
+  const tried = useRef(new Set());
+
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const timer = setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, []);
+
+  useEffect(() => setMessages([]), [user?.uid]);
+
+  useEffect(() => {
+    if (!user || !loans) return;
+    for (const loan of loans) {
+      const due = dueDays(loan, now);
+      const key = `${user.uid}/${loan.id}/${due.at(-1)?.day}`;
+      if (!due.length || tried.current.has(key)) continue;
+      tried.current.add(key);
+      const total = inr(due.reduce((t, s) => t + s.amount, 0));
+      const what = due.length === 1 ? `day ${due[0].day}` : `${due.length} days`;
+      store.markPaid(user.uid, loan.id, due.map((s) => s.day))
+        .then(() => setMessages((m) => [...m, `${total} marked paid for ${what}.`]))
+        .catch(() => onError('Could not save the demo auto-debit. Check the Firestore rules.'));
+    }
+  }, [user?.uid, loans, now]);
+
+  return [messages, () => setMessages([])];
+}
 
 export default function App() {
   const [user, setUser] = useState(undefined);
@@ -18,6 +52,8 @@ export default function App() {
     return store.watchLoans(user.uid, setLoans, () => setError('Could not load your loans. Check the Firestore rules.'));
   }, [user?.uid]);
   useEffect(() => { if (user && page === 'login') setPage('loans'); }, [user, page]);
+
+  const [debits, dismissDebits] = useDemoAutoDebit(user, loans, setError);
 
   const go = (p) => { setError(''); setPage(p); window.scrollTo(0, 0); };
   const current = page === 'loans' && !user ? 'login' : page;
@@ -35,8 +71,16 @@ export default function App() {
         {error && <p className="error" role="alert">{error}</p>}
         {current === 'home' && <Home user={user} go={go} onError={setError} />}
         {current === 'login' && <Login />}
-        {current === 'loans' && <Loans user={user} loans={loans} go={go} onError={setError} />}
+        {current === 'loans' && <Loans loans={loans} go={go} />}
       </main>
+      {debits.length > 0 && (
+        <div className="notice" role="status">
+          <strong>Auto-debit (demo)</strong>
+          {debits.map((m, i) => <p key={i}>{m}</p>)}
+          <p>This is a dummy message. No money left your bank account.</p>
+          <button onClick={dismissDebits}>OK</button>
+        </div>
+      )}
       <footer>NAVEPE records and calculates loans. It does not lend, disburse or collect money.</footer>
     </>
   );
@@ -177,7 +221,7 @@ function Login() {
   );
 }
 
-function Loans({ user, loans, go, onError }) {
+function Loans({ loans, go }) {
   if (!loans) return <p className="muted">Loading…</p>;
   if (!loans.length) {
     return (
@@ -187,48 +231,44 @@ function Loans({ user, loans, go, onError }) {
       </section>
     );
   }
-  return [...loans].sort((a, b) => b.createdAt - a.createdAt).map((l) => <Loan key={l.id} user={user} loan={l} onError={onError} />);
+  return [...loans].sort((a, b) => b.createdAt - a.createdAt).map((l) => <Loan key={l.id} loan={l} />);
 }
 
-function Loan({ user, loan, onError }) {
+function Loan({ loan }) {
   const [all, setAll] = useState(false);
   const { schedule } = calculate(loan);
   const paid = new Set(loan.paidDays);
   const paidAmount = schedule.filter((s) => paid.has(s.day)).reduce((t, s) => t + s.amount, 0);
-  const now = today();
   // Day 1 is due the day after the loan date.
   const rows = schedule.map((s) => ({ ...s, date: addDays(loan.start, s.day) }));
-  const overdue = rows.filter((s) => s.date < now && !paid.has(s.day));
-  const unpaid = rows.filter((s) => !paid.has(s.day));
-  const shown = all ? rows : unpaid.slice(0, 7);
-  const toggle = async (day, value) => {
-    try { await store.setPaid(user.uid, loan.id, day, value); } catch { onError('Could not update the payment.'); }
-  };
+  const next = rows.find((s) => !paid.has(s.day));
+  // The last three debits, then what is coming up.
+  const first = Math.max(0, (next ? next.day - 1 : rows.length) - 3);
+  const shown = all ? rows : rows.slice(first, first + 8);
 
   return (
     <section className="card">
       <h2>{inr(loan.amount)} loan · {niceDate(loan.start)}</h2>
       <progress max={schedule.length} value={paid.size} />
-      <p className="muted">{paid.size} of {schedule.length} days paid</p>
+      <p className="muted">{paid.size} of {schedule.length} days paid (demo)</p>
       <dl>
         <dt>Daily payment</dt><dd>{inr(loan.instalment)}</dd>
-        <dt>Paid so far</dt><dd>{inr(paidAmount)}</dd>
-        <dt>Balance to pay</dt><dd>{inr(loan.total - paidAmount)}</dd>
-        <dt>Overdue</dt><dd className={overdue.length ? 'bad' : ''}>{overdue.length} days · {inr(overdue.reduce((t, s) => t + s.amount, 0))}</dd>
+        <dt>Auto-debited (demo)</dt><dd>{inr(paidAmount)}</dd>
+        <dt>Balance (demo)</dt><dd>{inr(loan.total - paidAmount)}</dd>
+        <dt>Next auto-debit</dt><dd>{next ? `${niceDate(next.date)}, 6 PM` : 'Completed'}</dd>
       </dl>
-      <h3>{all ? 'Full schedule' : 'Next payments'}</h3>
+      <p className="muted">Demo auto-debit at 6 PM daily. It takes no money from your bank and does not pay your lender.</p>
+      <h3>{all ? 'Full schedule' : 'Daily payments'}</h3>
       <ul>
         {shown.map((s) => (
           <li key={s.day}>
             <span>Day {s.day}<small>{niceDate(s.date)}</small></span>
             <span>{inr(s.amount)}</span>
-            <button className={paid.has(s.day) ? 'done' : ''} onClick={() => toggle(s.day, !paid.has(s.day))}>
-              {paid.has(s.day) ? 'Paid ✓' : 'Mark paid'}
-            </button>
+            <em className={paid.has(s.day) ? 'done' : ''}>{paid.has(s.day) ? 'Paid (demo)' : 'Scheduled'}</em>
           </li>
         ))}
       </ul>
-      <p className="links"><button onClick={() => setAll(!all)}>{all ? 'Show next payments only' : 'Show full schedule'}</button></p>
+      <p className="links"><button onClick={() => setAll(!all)}>{all ? 'Show fewer days' : 'Show full schedule'}</button></p>
     </section>
   );
 }

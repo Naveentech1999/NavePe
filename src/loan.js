@@ -54,3 +54,9 @@ export function addDays(isoDate, n) {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+// Demo auto-debit runs at 6:00 PM India / Sri Lanka time (UTC+05:30).
+export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
+
+export const dueDays = (loan, now) =>
+  calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);

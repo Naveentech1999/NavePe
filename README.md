@@ -12,6 +12,10 @@ The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`).
 
 Never commit or share a service account key.
 
+## Demo auto-debit
+Each day from 6:00 PM (UTC+05:30) the day's instalment is marked paid and a dummy message is shown.
+No money moves and no lender is paid. It runs while the app is open and catches up when next opened.
+
 ## Run locally
     npm install && npm run dev
     npm test
