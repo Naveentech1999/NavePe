@@ -16,7 +16,9 @@ export const emailSignup = (e, p) => createUserWithEmailAndPassword(auth, e, p);
 export const resetPassword = (e) => sendPasswordResetEmail(auth, e);
 export const logout = () => signOut(auth);
 
-export async function sendOtp(phone, elementId) {
+async function requestOtp(phone, elementId, skipCheck) {
+  // Read when the verifier is created. Firebase accepts skipped checks only for its own test numbers.
+  auth.settings.appVerificationDisabledForTesting = skipCheck;
   // A reCAPTCHA works once, so each try gets its own element.
   const slot = document.getElementById(elementId).appendChild(document.createElement('div'));
   const verifier = new RecaptchaVerifier(auth, slot, { size: 'invisible' });
@@ -25,6 +27,17 @@ export async function sendOtp(phone, elementId) {
   } finally {
     verifier.clear();
     slot.remove();
+    auth.settings.appVerificationDisabledForTesting = false;
+  }
+}
+
+// Test numbers saved in the Firebase console log in without a reCAPTCHA.
+// Firebase refuses the first try for every real number, which then gets the normal check.
+export async function sendOtp(phone, elementId) {
+  try {
+    return await requestOtp(phone, elementId, true);
+  } catch {
+    return requestOtp(phone, elementId, false);
   }
 }
 
