@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { inr, dueDays, loanView, isInterestFree } from './loan.js';
 import * as store from './store.js';
 import { notify } from './notify.js';
-import { Brand, Icon } from './ui.jsx';
+import { Brand, Icon, DashboardSkeleton } from './ui.jsx';
 import Welcome from './screens/Welcome.jsx';
 import Login from './screens/Login.jsx';
 import Apply from './screens/Apply.jsx';
@@ -134,7 +134,7 @@ export default function App() {
       </header>
       <main>
         {error && <p className="error" role="alert">{error}</p>}
-        {!loans ? (error ? <p className="links"><button onClick={store.logout}>Logout</button></p> : <p className="muted">Loading your loan…</p>)
+        {!loans ? (error ? <p className="links"><button onClick={store.logout}>Logout</button></p> : <DashboardSkeleton />)
           : !loan ? (started ? <Apply user={user} onError={setError} /> : <Intro onStart={() => setStarted(true)} />)
           : tab === 'home' ? (
             <Home

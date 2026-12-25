@@ -22,6 +22,16 @@ export const Icon = ({ name }) => (
   </svg>
 );
 
+// Shaped like the Home dashboard it stands in for, so the real content doesn't jump into place.
+export const DashboardSkeleton = () => (
+  <>
+    <div className="skeleton skel-hero" aria-hidden="true" />
+    <div className="skeleton skel-stats" aria-hidden="true" />
+    <div className="skeleton skel-card" aria-hidden="true" />
+    <p className="muted" role="status">Loading your loan…</p>
+  </>
+);
+
 export const Entry = ({ icon, tone = '', title, note, amount, after }) => (
   <li className="entry">
     <span className={`dot ${tone}`}><Icon name={icon} /></span>
