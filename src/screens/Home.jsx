@@ -38,7 +38,7 @@ export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
       <section className="hero enter">
         <p className="row"><span>Balance by schedule</span><span>{loanNo(loan.id)}</span></p>
         <p className="balance">{inr(balance)}</p>
-        <div className="bar"><i style={{ width: `${pct}%` }} /></div>
+        <div className="bar"><i className={pct > 0 ? 'glow' : ''} style={{ width: `${pct}%` }} /></div>
         <p className="row"><span>{view.paidRows.length} of {view.days} days marked</span><span>Total {inr(view.total)}</span></p>
         <div className="next">
           {next ? (
