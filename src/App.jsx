@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { inr, dueDays, loanView } from './loan.js';
+import { inr, dueDays, loanView, isInterestFree } from './loan.js';
 import * as store from './store.js';
 import { notify } from './notify.js';
 import { Brand, Icon } from './ui.jsx';
@@ -38,6 +38,8 @@ function useOnline() {
 
 // Once 6 PM passes, that day is marked on the card. It records the schedule only and never debits a bank.
 // It runs while the app is open, and catches up on missed days the next time it opens.
+// A loan tracking a real payment from someone else (no interest or fee) is never auto-marked: past
+// its 6 PM time it only gets a reminder, since whether it was actually paid isn't known.
 function useDailyMark(user, loans, now, onError) {
   const [messages, setMessages] = useState([]);
   const tried = useRef(new Set());
@@ -48,8 +50,22 @@ function useDailyMark(user, loans, now, onError) {
     if (!user || !loans) return;
     for (const loan of loans) {
       const due = dueDays(loan, now);
+      if (!due.length) continue;
+
+      if (isInterestFree(loanView(loan))) {
+        const key = `${user.uid}/${loan.id}/missed/${due[0].day}`;
+        if (tried.current.has(key)) continue;
+        tried.current.add(key);
+        const text = due.length === 1
+          ? `You missed marking day ${due[0].day}. Mark it once it's paid.`
+          : `You missed marking ${due.length} days. Mark each once it's paid.`;
+        setMessages((m) => [...m, text]);
+        notify('NavePe', text);
+        continue;
+      }
+
       const key = `${user.uid}/${loan.id}/${due.at(-1)?.day}`;
-      if (!due.length || tried.current.has(key)) continue;
+      if (tried.current.has(key)) continue;
       tried.current.add(key);
       const total = inr(due.reduce((t, s) => t + s.amount, 0));
       const what = due.length === 1 ? `day ${due[0].day}` : `${due.length} days`;

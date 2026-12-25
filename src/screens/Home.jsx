@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { inr, istDate, debitTime, countdown, isInterestFree } from '../loan.js';
+import { inr, istDate, debitTime, isInterestFree } from '../loan.js';
 import { niceDate, loanNo, Entry } from '../ui.jsx';
 
 export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
   const today = istDate(now);
   const { next } = view;
-  const wait = next && debitTime(next.date) - now;
   const paidToday = view.rows.some((r) => r.date === today && r.paid);
+  const missed = isInterestFree(view) && next && debitTime(next.date) - now <= 0;
   const recent = view.paidRows.slice(-3).reverse();
 
   return (
@@ -18,16 +18,14 @@ export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
         <p className="row"><span>{view.paidRows.length} of {view.days} days marked</span><span>Total {inr(view.total)}</span></p>
         <div className="next">
           {next ? (
-            <>
-              <p>
-                {inr(next.amount)} due
-                <small>{next.date === today ? 'Today' : niceDate(next.date)} at 6:00 PM</small>
-              </p>
-              <p className="timer" role="timer">{wait > 0 ? countdown(wait) : 'Processing'}</p>
-            </>
+            <p>
+              {inr(next.amount)} due
+              <small>{next.date === today ? 'Today' : niceDate(next.date)} at 6:00 PM</small>
+            </p>
           ) : <p>All {view.days} days are marked</p>}
         </div>
         {paidToday && <p className="today-done">Today's instalment is marked</p>}
+        {missed && <p className="missed">You missed marking {next.date === today ? "today's" : `day ${next.day}'s`} instalment. Mark it below when it's paid.</p>}
       </section>
 
       <dl className="stats">

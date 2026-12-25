@@ -1,7 +1,7 @@
 # NavePe
 
-Daily finance loan tracker (React, Vite, Firebase, Vercel): apply flow, loan dashboard with a live countdown,
-daily collection card, passbook and alerts. It does not lend, disburse or collect money.
+Daily finance loan tracker (React, Vite, Firebase, Vercel): apply flow, loan dashboard, daily collection card,
+passbook and alerts. It does not lend, disburse or collect money.
 
 ## Firebase setup
 The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`). In the Firebase console:
@@ -16,8 +16,10 @@ The app is connected to the `navepe` Firebase project (`src/firebaseConfig.js`).
 Never commit or share a service account key.
 
 ## 6 PM update
-Each day from 6:00 PM (UTC+05:30) that day's instalment is marked on the collection card.
+Each day from 6:00 PM (UTC+05:30), the usual loan's instalment is marked on the collection card.
 This records the schedule only: no money moves. It runs while the app is open and catches up when next opened.
+An interest-free loan (see below) is different: past 6 PM it is never marked on its own — instead you get a
+"You missed marking day N" notification, until you mark it yourself once it's actually paid.
 
 ## Run locally
     npm install && npm run dev
