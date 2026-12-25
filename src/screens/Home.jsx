@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { inr, istDate, debitTime, countdown } from '../loan.js';
+import { inr, istDate, debitTime, countdown, canEditAmount } from '../loan.js';
 import { niceDate, loanNo, Entry } from '../ui.jsx';
 
-export default function Home({ loan, view, now, openPassbook }) {
+export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
   const today = istDate(now);
   const { next } = view;
   const wait = next && debitTime(next.date) - now;
@@ -36,7 +36,7 @@ export default function Home({ loan, view, now, openPassbook }) {
         <div><dt>Closes on</dt><dd>{niceDate(view.end)}</dd></div>
       </dl>
 
-      <DayCard view={view} today={today} />
+      <DayCard view={view} today={today} onMarkPaid={canEditAmount(view) ? onMarkPaid : undefined} />
 
       <section className="card">
         <div className="row"><h2>Recent days</h2><button className="link" onClick={openPassbook}>View passbook</button></div>
@@ -51,9 +51,14 @@ export default function Home({ loan, view, now, openPassbook }) {
 }
 
 // Like the paper card a daily collector ticks: one box for every day of the loan.
-function DayCard({ view, today }) {
+function DayCard({ view, today, onMarkPaid }) {
   const [picked, setPicked] = useState(null);
+  const [busy, setBusy] = useState(false);
   const row = view.rows[picked - 1] || view.next || view.rows[view.rows.length - 1];
+  const mark = () => {
+    setBusy(true);
+    Promise.resolve(onMarkPaid(row.day)).finally(() => setBusy(false));
+  };
   return (
     <section className="card">
       <h2>Daily collection card</h2>
@@ -68,6 +73,9 @@ function DayCard({ view, today }) {
         ))}
       </div>
       <p className="muted">Day {row.day}, {niceDate(row.date)}: {inr(row.amount)} {row.paid ? 'marked' : 'due at 6:00 PM'}</p>
+      {!row.paid && onMarkPaid && (
+        <button className="plain mark" disabled={busy} onClick={mark}>Mark day {row.day} as paid</button>
+      )}
     </section>
   );
 }

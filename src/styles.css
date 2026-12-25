@@ -38,6 +38,8 @@ main { padding: 14px 14px 100px; }
 .primary:disabled { opacity: .45; cursor: default; }
 .ghost { border: 1.5px solid #ffffff55; color: #fff; margin-top: 10px; }
 .plain { background: #fff; box-shadow: var(--card-shadow); margin-bottom: 10px; width: 100%; text-align: center; }
+.mark { margin-top: 12px; color: var(--green-ink); border-color: var(--green); }
+.mark:disabled { opacity: .5; }
 .danger { color: #b42318; }
 
 .hero { background: linear-gradient(145deg, var(--navy-2), var(--navy) 75%); color: #fff; border-radius: 22px; padding: 18px; margin-bottom: 14px; }

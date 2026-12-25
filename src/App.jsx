@@ -120,7 +120,13 @@ export default function App() {
         {error && <p className="error" role="alert">{error}</p>}
         {!loans ? (error ? <p className="links"><button onClick={store.logout}>Logout</button></p> : <p className="muted">Loading your loan…</p>)
           : !loan ? (started ? <Apply user={user} onError={setError} /> : <Intro onStart={() => setStarted(true)} />)
-          : tab === 'home' ? <Home {...screen} openPassbook={() => open('passbook')} />
+          : tab === 'home' ? (
+            <Home
+              {...screen}
+              openPassbook={() => open('passbook')}
+              onMarkPaid={(day) => store.markPaid(user.uid, loan.id, [day]).catch(() => setError('Could not mark the day as paid.'))}
+            />
+          )
           : tab === 'passbook' ? <Passbook {...screen} />
           : tab === 'alerts' ? <Alerts {...screen} />
           : <Account {...screen} user={user} onError={setError} />}
