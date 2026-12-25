@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { canEditAmount, inr } from '../loan.js';
+import { inr } from '../loan.js';
 import * as store from '../store.js';
 import { niceDate, loanNo } from '../ui.jsx';
-import EditAmount from './EditAmount.jsx';
+import EditLoan from './EditLoan.jsx';
 
 export default function Account({ user, loan, view, onError }) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const show = (on) => { setEditing(on); window.scrollTo(0, 0); };
-  if (editing) return <EditAmount user={user} loan={loan} onClose={() => show(false)} />;
+  if (editing) return <EditLoan user={user} loan={loan} onClose={() => show(false)} />;
 
   // Only offered before any day is marked, so starting over never discards a real payment record.
   const canStartOver = view.paidRows.length === 0;
@@ -39,7 +39,7 @@ export default function Account({ user, loan, view, onError }) {
           <dt>Last payment</dt><dd>{niceDate(view.end)}</dd>
         </dl>
       </section>
-      {canEditAmount(view) && <button className="plain" onClick={() => show(true)}>Edit loan amount</button>}
+      <button className="plain" onClick={() => show(true)}>Edit loan</button>
       {canStartOver && !confirming && (
         <button className="plain" onClick={() => setConfirming(true)}>Start over with a different loan</button>
       )}

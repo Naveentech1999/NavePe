@@ -1,11 +1,8 @@
 export const DEFAULTS = { amount: 90000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat' };
 export const MIN_AMOUNT = 50000;
 export const MAX_AMOUNT = 190000;
+export const MONTH_OPTIONS = [3, 4, 5, 6, 10, 12];
 export const DAYS_PER_MONTH = 30;
-
-// A loan added with these terms is only split into days: no interest, fee or GST.
-const isPlain = ({ amount, months }) => amount === 160000 && months === 5;
-const PLAIN_TERMS = { rate: 0, fee: 0, gst: 0 };
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -21,8 +18,7 @@ function solveDailyRate(received, schedule) {
 }
 
 export function calculate(input) {
-  const terms = { ...DEFAULTS, ...input };
-  const { amount, months, rate, fee, gst, method } = isPlain(terms) ? { ...terms, ...PLAIN_TERMS } : terms;
+  const { amount, months, rate, fee, gst, method } = { ...DEFAULTS, ...input };
   const days = months * DAYS_PER_MONTH;
   const gstAmount = round2((fee * gst) / 100);
   const charges = round2(fee + gstAmount);
@@ -68,13 +64,22 @@ export const debitTime = (isoDate) => Date.parse(`${isoDate}T18:00:00+05:30`);
 export const dueDays = (loan, now) =>
   calculate(loan).schedule.filter((s) => !loan.paidDays.includes(s.day) && debitTime(addDays(loan.start, s.day)) <= now);
 
-// The amount can change only on a loan with no interest or fee. Those zeros are saved
-// with it, so the loan stays that way at its new amount.
-export const canEditAmount = (view) => view.rate === 0 && view.fee === 0;
+// A loan with no interest or fee is one being used to track real payments from someone else,
+// so it also gets a manual "mark as paid" action instead of only the automatic 6 PM mark.
+export const isInterestFree = (view) => view.rate === 0 && view.fee === 0;
 
-export function changeAmount(loan, amount) {
-  const { schedule, ...terms } = calculate({ ...loan, ...PLAIN_TERMS, amount });
-  return terms;
+// Terms are valid for both a new loan and an edit to an existing one.
+export const validTerms = ({ amount, months, rate, fee }) =>
+  amount >= MIN_AMOUNT && amount <= MAX_AMOUNT
+  && MONTH_OPTIONS.includes(Number(months))
+  && rate !== '' && Number(rate) >= 0 && Number(rate) <= 100
+  && fee !== '' && Number(fee) >= 0 && Number(fee) < amount;
+
+// Recomputes a saved loan's terms after an edit. The id and the paid days stay as they are;
+// the loan date can move too, which shifts every day's due date including already-marked ones.
+export function editLoan(loan, { amount, months, rate, fee, method, start }) {
+  const { schedule, ...terms } = calculate({ ...loan, amount, months, rate, fee, method });
+  return { ...terms, start: start ?? loan.start };
 }
 
 export const istDate = (now) => new Date(now + 5.5 * 3600000).toISOString().slice(0, 10);

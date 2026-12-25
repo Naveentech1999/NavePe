@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { inr, istDate, debitTime, countdown, canEditAmount } from '../loan.js';
+import { inr, istDate, debitTime, countdown, isInterestFree } from '../loan.js';
 import { niceDate, loanNo, Entry } from '../ui.jsx';
 
 export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
@@ -36,7 +36,7 @@ export default function Home({ loan, view, now, openPassbook, onMarkPaid }) {
         <div><dt>Closes on</dt><dd>{niceDate(view.end)}</dd></div>
       </dl>
 
-      <DayCard view={view} today={today} onMarkPaid={canEditAmount(view) ? onMarkPaid : undefined} />
+      <DayCard view={view} today={today} onMarkPaid={isInterestFree(view) ? onMarkPaid : undefined} />
 
       <section className="card">
         <div className="row"><h2>Recent days</h2><button className="link" onClick={openPassbook}>View passbook</button></div>

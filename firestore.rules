@@ -1,21 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The loan that is only split into days, with no interest or fee.
-    function isPlain(loan) {
-      return (loan.amount == 160000 && loan.months == 5) || (loan.rate == 0 && loan.fee == 0);
-    }
     match /users/{uid}/loans/{loanId} {
       allow read, create, delete: if request.auth != null && request.auth.uid == uid;
-      // The paid days can always change. The amount can change only on a plain loan, which must stay plain.
+      // The paid days can always change. The loan's own terms can be edited too, within sane bounds,
+      // so the loan amount, interest rate, fee and loan date can all be corrected after it is added.
       allow update: if request.auth != null && request.auth.uid == uid
         && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paidDays'])
-          || (isPlain(resource.data)
-            && request.resource.data.rate == 0 && request.resource.data.fee == 0
-            && request.resource.data.amount >= 50000 && request.resource.data.amount <= 190000
+          || (request.resource.data.amount >= 50000 && request.resource.data.amount <= 190000
+            && request.resource.data.rate >= 0 && request.resource.data.rate <= 100
+            && request.resource.data.fee >= 0 && request.resource.data.fee < request.resource.data.amount
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'amount', 'rate', 'fee', 'gst', 'instalment', 'gstAmount', 'charges',
-              'received', 'total', 'interest', 'costOfLoan', 'apr'
+              'amount', 'months', 'rate', 'fee', 'gst', 'method', 'start',
+              'instalment', 'gstAmount', 'charges', 'received', 'total', 'interest', 'costOfLoan', 'apr'
             ])));
     }
   }

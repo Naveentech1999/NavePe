@@ -27,10 +27,11 @@ This records the schedule only: no money moves. It runs while the app is open an
 - 30 days per month; first payment is due the day after the loan date.
 - Flat: (amount + amount x rate x months / 12) / days.
 - Reducing: daily rate = yearly rate / 365.
-- A loan of exactly 1,60,000 for 5 months has no interest, fee or GST: amount / 150 days.
-  Account > Edit loan amount appears only for that loan, and it stays interest-free at the new amount.
-  It needs the current `firestore.rules` published.
-- On an interest-free loan only, the Home day card gets a "Mark as paid" button, so a day already paid
-  outside the app can be recorded right away instead of waiting for the 6 PM mark. Any other loan keeps
-  the 6 PM mark as the only way a day is recorded.
+- Account > Edit loan lets you change a loan's amount, months, interest rate, fee or loan date at any time,
+  for any loan. It needs the current `firestore.rules` published.
+- Setting the rate and fee to 0 makes a loan interest-free; that also turns on a "Mark as paid" button on
+  the Home day card, so a day already paid outside the app can be recorded right away instead of waiting
+  for the 6 PM mark. Any other loan keeps the 6 PM mark as the only way a day is recorded.
+- Changing the loan date moves every day's due date, including days already marked, so it's best done
+  before any day is marked.
 - Processing fee plus 18% GST is assumed to be deducted from the loan amount.

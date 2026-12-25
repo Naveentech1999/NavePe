@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, canEditAmount, changeAmount, addDays, dueDays, loanView, countdown, istDate } from '../src/loan.js';
+import { calculate, isInterestFree, validTerms, editLoan, addDays, dueDays, loanView, countdown, istDate } from '../src/loan.js';
 
 test('flat 39% on 90,000 for 5 months', () => {
   const q = calculate({});
@@ -45,26 +45,29 @@ test('countdown and India date', () => {
   assert.equal(istDate(Date.parse('2026-12-22T18:30:00Z')), '2026-12-23');
 });
 
-test('1,60,000 for 5 months has no interest, fee or GST', () => {
-  // A loan saved before this rule still has the old rate and fee stored.
-  const saved = { amount: 160000, months: 5, rate: 39, fee: 2500, gst: 18, start: '2026-12-22', paidDays: [1] };
-  for (const method of ['flat', 'reducing']) {
-    const v = loanView({ ...saved, method });
-    assert.equal(v.instalment, 1067);
-    assert.equal(v.rows.at(-1).amount, 1017);
-    assert.deepEqual([v.total, v.interest, v.charges, v.received, v.apr], [160000, 0, 0, 160000, 0]);
-    assert.equal(v.balance, 158933);
-  }
-  assert.ok(calculate({ amount: 160000, months: 6 }).interest > 0);
-  assert.ok(calculate({ amount: 165000 }).interest > 0);
+test('a loan with no rate or fee is interest-free, and gets a manual mark', () => {
+  const saved = { amount: 150000, months: 5, rate: 0, fee: 0, gst: 18, method: 'flat', start: '2026-12-22', paidDays: [] };
+  const v = loanView(saved);
+  assert.equal(v.instalment, 1000);
+  assert.deepEqual([v.total, v.interest, v.charges, v.received], [150000, 0, 0, 150000]);
+  assert.ok(isInterestFree(v));
+  assert.ok(!isInterestFree(loanView({ ...saved, rate: 39, fee: 2500 })));
 });
 
-test('only the plain loan can change amount, and it stays plain', () => {
-  const saved = { amount: 160000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat', start: '2026-12-22', paidDays: [1, 2] };
-  assert.ok(canEditAmount(loanView(saved)));
-  assert.ok(!canEditAmount(loanView({ ...saved, amount: 90000 })));
-  assert.ok(!canEditAmount(loanView({ ...saved, months: 6 })));
-  const v = loanView({ ...saved, ...changeAmount(saved, 150000) });
-  assert.deepEqual([v.instalment, v.total, v.interest, v.charges, v.balance], [1000, 150000, 0, 0, 148000]);
-  assert.ok(canEditAmount(v));
+test('validTerms bounds a loan edit', () => {
+  assert.ok(validTerms({ amount: 150000, months: 5, rate: 0, fee: 0 }));
+  assert.ok(validTerms({ amount: 90000, months: 5, rate: 39, fee: 2500 }));
+  assert.ok(!validTerms({ amount: 40000, months: 5, rate: 39, fee: 2500 })); // below MIN_AMOUNT
+  assert.ok(!validTerms({ amount: 90000, months: 7, rate: 39, fee: 2500 })); // not a listed term
+  assert.ok(!validTerms({ amount: 90000, months: 5, rate: 150, fee: 2500 })); // rate over 100
+  assert.ok(!validTerms({ amount: 90000, months: 5, rate: 39, fee: 90000 })); // fee not under amount
+});
+
+test('editLoan recomputes a saved loan at new terms, keeping its id and paid days', () => {
+  const saved = { id: 'L1', amount: 90000, months: 5, rate: 39, fee: 2500, gst: 18, method: 'flat', start: '2026-12-22', paidDays: [1, 2] };
+  const fields = editLoan(saved, { amount: 150000, months: 5, rate: 0, fee: 0, method: 'flat', start: '2026-12-23' });
+  const v = loanView({ ...saved, ...fields });
+  assert.deepEqual([v.instalment, v.total, v.interest, v.charges, v.received], [1000, 150000, 0, 0, 150000]);
+  assert.equal(fields.start, '2026-12-23');
+  assert.deepEqual(saved.paidDays, [1, 2]); // untouched by editLoan itself; the caller decides what to merge
 });
